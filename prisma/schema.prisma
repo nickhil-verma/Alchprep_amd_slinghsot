@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  clerkId            String   @unique
+  name               String
+  username           String   @unique
+  email              String   @unique
+  levelOfStudy       String   // e.g. "undergraduate"
+  connectWithPeers   Boolean  @default(false)
+  difficulty         String   // "beginner" | "intermediate" | "advanced"
+  expectedCompletion DateTime
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  activities         Activity[]
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @default(now())
+  count     Int      @default(1) // study sessions on that date
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
